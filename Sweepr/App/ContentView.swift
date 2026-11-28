@@ -74,7 +74,7 @@ private struct SidebarBrand: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: "Sweepr")
                     .font(.system(size: 16, weight: .semibold))
-                Text("Cleaner & Monitor")
+                Text("Cleaner and Monitor tagline")
                     .font(Theme.Typography.caption)
                     .foregroundStyle(.secondary)
             }

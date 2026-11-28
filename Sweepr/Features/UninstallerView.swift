@@ -18,7 +18,13 @@ final class UninstallerModel {
     /// The app bundle itself is always the first removable item, followed by its leftovers.
     var removableItems: [Leftover] {
         guard let app = selectedApp else { return [] }
-        return [Leftover(url: app.url, size: app.size ?? 0, category: .application)] + leftovers
+        let bundle = Leftover(url: app.url, size: app.size ?? 0, category: .application)
+        return ([bundle] + leftovers).filter { !Trash.isSIPProtected($0.url) }
+    }
+
+    var sipBlockedItems: [URL] {
+        guard let app = selectedApp else { return [] }
+        return ([app.url] + leftovers.map(\.url)).filter(Trash.isSIPProtected)
     }
 
     var selectedBytes: Int64 {
@@ -266,6 +272,13 @@ struct UninstallerView: View {
                 .listStyle(.inset)
                 .scrollContentBackground(.hidden)
                 .frame(minHeight: 120)
+
+                if !model.sipBlockedItems.isEmpty {
+                    Text("SIP protected skip note")
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
                 HStack(alignment: .firstTextBaseline) {
                     Text("Selected").foregroundStyle(.secondary)

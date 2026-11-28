@@ -96,7 +96,7 @@ struct DiskAnalysisView: View {
                 if analyzer.isScanning {
                     ProgressView(value: Double(analyzer.scannedCount), total: Double(max(analyzer.totalCount, 1)))
                         .frame(width: 140)
-                    Text("Scanning \(analyzer.scannedCount) of \(analyzer.totalCount)…")
+                    Text(verbatim: String(localized: "Scanning \(analyzer.scannedCount) of \(analyzer.totalCount)"))
                         .font(Theme.Typography.caption)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)

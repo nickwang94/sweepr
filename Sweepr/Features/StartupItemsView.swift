@@ -7,6 +7,7 @@ struct StartupItemsView: View {
     @State private var message: (text: String, severity: Severity)?
     @State private var scope: ScopeFilter = .all
     @State private var search = ""
+    @State private var accessNote: String?
 
     enum ScopeFilter: String, CaseIterable, Identifiable {
         case all, user, global, daemon
@@ -54,6 +55,9 @@ struct StartupItemsView: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.m) {
                 if let message {
                     InlineMessage(text: message.text, severity: message.severity) { self.message = nil }
+                }
+                if let accessNote {
+                    InlineMessage(text: accessNote, severity: .warning)
                 }
                 HStack {
                     Picker("Scope", selection: $scope) {
@@ -150,7 +154,14 @@ struct StartupItemsView: View {
 
     private func load() async {
         isLoading = true
-        items = await Task.detached(priority: .userInitiated) { LaunchItems.all() }.value
+        let result = await Task.detached(priority: .userInitiated) { LaunchItems.allWithAccess() }.value
+        items = result.items
+        if result.unreadable.isEmpty {
+            accessNote = nil
+        } else {
+            let paths = result.unreadable.map(Paths.abbreviated).joined(separator: ", ")
+            accessNote = String(localized: "Could not read some folders (permission denied): \(paths). Grant Full Disk Access to Sweepr in System Settings if you expect items there.")
+        }
         isLoading = false
     }
 

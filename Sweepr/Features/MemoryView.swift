@@ -21,7 +21,7 @@ struct MemoryView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(isPurging)
-                .help(Text("Runs /usr/sbin/purge. macOS asks for an administrator password. Cached files are not deleted."))
+                .help(Text("Memory purge help"))
             }
         } content: {
             VStack(alignment: .leading, spacing: Theme.Spacing.l) {
@@ -32,7 +32,7 @@ struct MemoryView: View {
                     VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                         Text("What Free Up Memory does")
                             .font(Theme.Typography.sectionTitle)
-                        Text("Runs the system `purge` command to flush inactive and purgeable pages. macOS asks for an administrator password. App memory and wired memory stay; cached files are kept to speed apps up and are freed automatically when the system needs RAM. If little inactive memory is available, used memory may barely change — that is expected.")
+                        Text("Memory purge explanation")
                             .font(Theme.Typography.body)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -99,7 +99,7 @@ struct MemoryView: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
-                Text("Cached files speed up apps. Free Up Memory does not wipe them; macOS releases cache when RAM is needed.")
+                Text("Memory cached files note")
                     .font(Theme.Typography.caption)
                     .foregroundStyle(.secondary)
             }

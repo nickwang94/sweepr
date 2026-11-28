@@ -75,7 +75,9 @@ struct MetricChart: View {
         .chartYScale(domain: domain)
         .chartXAxis {
             AxisMarks(values: xTicks(start: start, end: now)) { value in
-                AxisValueLabel {
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                    .foregroundStyle(Theme.Palette.gridLine)
+                AxisValueLabel(verticalSpacing: 6) {
                     if let date = value.as(Date.self) {
                         Text(verbatim: xLabel(for: date, now: now))
                             .font(Theme.Typography.caption)
@@ -86,12 +88,10 @@ struct MetricChart: View {
             }
         }
         .chartYAxis {
-            AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
+            AxisMarks(position: .leading, values: .automatic(desiredCount: 2)) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
                     .foregroundStyle(Theme.Palette.gridLine)
-                AxisTick(stroke: StrokeStyle(lineWidth: 0.5))
-                    .foregroundStyle(Theme.Palette.gridLine)
-                AxisValueLabel {
+                AxisValueLabel(horizontalSpacing: 4) {
                     if let number = value.as(Double.self) {
                         Text(verbatim: formatAxis(number))
                             .font(Theme.Typography.caption)
@@ -103,7 +103,12 @@ struct MetricChart: View {
         }
         .chartLegend(.hidden)
         .chartPlotStyle { plot in
-            plot.clipped()
+            plot
+                .padding(.top, 8)
+                .padding(.leading, 6)
+                .padding(.trailing, 10)
+                .padding(.bottom, 10)
+                .clipped()
         }
         .animation(nil, value: points.count)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

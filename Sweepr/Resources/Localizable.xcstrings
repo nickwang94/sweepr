@@ -3082,6 +3082,118 @@
           }
         }
       }
+    },
+    "Cleaner and Monitor tagline": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cleaner and Monitor tagline"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理与监控"
+          }
+        }
+      }
+    },
+    "Memory purge help": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory purge help"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行 /usr/sbin/purge。macOS 会要求管理员密码，不会删除缓存文件。"
+          }
+        }
+      }
+    },
+    "Memory purge explanation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory purge explanation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行系统的 purge 命令，冲刷未使用与可清除的内存页。需要管理员密码。应用内存与联动内存不会被清掉；缓存文件仍用于加速应用，系统需要内存时会自动释放。若可回收内存很少，已用内存几乎不变是正常现象。"
+          }
+        }
+      }
+    },
+    "Memory cached files note": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory cached files note"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缓存用于加速应用。「释放内存」不会清空缓存；系统在需要 RAM 时会自动释放。"
+          }
+        }
+      }
+    },
+    "Scanning %lld of %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanning %1$lld of %2$lld…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在扫描 %1$lld / %2$lld…"
+          }
+        }
+      }
+    },
+    "SIP protected skip note": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIP protected skip note"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分路径受系统完整性保护（SIP），Sweepr 不会强制删除，已从列表中省略。"
+          }
+        }
+      }
+    },
+    "Could not move to the Trash: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not move to the Trash: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法移到废纸篓：%@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
