@@ -24,6 +24,17 @@ struct SecurityFinding: Identifiable, Hashable {
         }
     }
 
+    /// Short reason shown on the row before expanding details.
+    var reason: String {
+        switch kind {
+        case let .knownAdware(family): String(localized: "Reason: identifier matched adware family \(family).")
+        case .unsignedExecutable: String(localized: "Reason: the program binary is not code-signed.")
+        case .invalidSignature: String(localized: "Reason: the code signature failed validation.")
+        case .missingExecutable: String(localized: "Reason: the Program path in the plist no longer exists.")
+        case .suspiciousLocation: String(localized: "Reason: the program path is under a temporary or hidden folder.")
+        }
+    }
+
     var advice: String {
         switch kind {
         case .knownAdware: String(localized: "Remove this item unless you installed it on purpose.")
@@ -67,6 +78,8 @@ struct SecurityReport {
     var findings: [SecurityFinding] = []
     var inspectedCount = 0
     var date = Date()
+    /// Shown when some LaunchAgents/Daemons folders could not be listed.
+    var accessNote: String?
 }
 
 /// Heuristic persistence scanner. It is not an antivirus engine: it inspects launchd jobs,
@@ -101,10 +114,14 @@ enum SecurityScanner {
         await Task.detached(priority: .userInitiated) {
             var report = SecurityReport()
             report.protections = ProtectionStatus.Check.allCases.map { ProtectionStatus(check: $0, enabled: status(of: $0)) }
-            let items = LaunchItems.all()
+            let (items, unreadable) = LaunchItems.allWithAccess()
             report.inspectedCount = items.count
             report.findings = items.flatMap(findings(for:)).sorted { $0.severity > $1.severity }
             report.date = Date()
+            if !unreadable.isEmpty {
+                let paths = unreadable.map(Paths.abbreviated).joined(separator: ", ")
+                report.accessNote = String(localized: "Could not read some folders (permission denied): \(paths). Grant Full Disk Access to Sweepr in System Settings if you expect items there.")
+            }
             return report
         }.value
     }

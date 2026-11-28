@@ -15,7 +15,8 @@ enum ChartWindow: Int, CaseIterable, Identifiable {
     }
 }
 
-/// Filled area for the primary series, a lighter line for the secondary series, quiet axes.
+/// Filled area for the primary series, a lighter line for the secondary series.
+/// Axis labels and ticks sit outside the clipped plot so they never cover the curve.
 struct MetricChart: View {
     let points: [MetricPoint]
     let window: ChartWindow
@@ -43,7 +44,7 @@ struct MetricChart: View {
                 )
                 .foregroundStyle(
                     .linearGradient(
-                        colors: [Theme.Palette.accent.opacity(0.32), Theme.Palette.accent.opacity(0.04)],
+                        colors: [Theme.Palette.accent.opacity(0.28), Theme.Palette.accent.opacity(0.02)],
                         startPoint: .top, endPoint: .bottom
                     )
                 )
@@ -79,23 +80,31 @@ struct MetricChart: View {
                         Text(verbatim: xLabel(for: date, now: now))
                             .font(Theme.Typography.caption)
                             .foregroundStyle(.tertiary)
+                            .monospacedDigit()
                     }
                 }
             }
         }
         .chartYAxis {
             AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(Theme.Palette.gridLine)
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                    .foregroundStyle(Theme.Palette.gridLine)
+                AxisTick(stroke: StrokeStyle(lineWidth: 0.5))
+                    .foregroundStyle(Theme.Palette.gridLine)
                 AxisValueLabel {
                     if let number = value.as(Double.self) {
                         Text(verbatim: formatAxis(number))
                             .font(Theme.Typography.caption)
                             .foregroundStyle(.tertiary)
+                            .monospacedDigit()
                     }
                 }
             }
         }
         .chartLegend(.hidden)
+        .chartPlotStyle { plot in
+            plot.clipped()
+        }
         .animation(nil, value: points.count)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .clipped()

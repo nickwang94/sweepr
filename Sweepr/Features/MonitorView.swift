@@ -71,7 +71,7 @@ struct MonitorView: View {
             MetricReading(label: "Memory", value: used.value, unit: used.unit + " " + String(localized: "of \(Format.bytes(Double(monitor.memory.total), style: .memory))")) {
                 HStack(spacing: 6) {
                     StatusDot(color: pressureColor)
-                    Text("Pressure \(pressureText)")
+                    Text(pressureLabel)
                 }
             }
             MetricChart(points: monitor.memoryHistory, window: window, yDomain: 0...Double(max(monitor.memory.total, 1))) {
@@ -160,11 +160,11 @@ struct MonitorView: View {
         }
     }
 
-    private var pressureText: String {
+    private var pressureLabel: LocalizedStringKey {
         switch monitor.pressure {
-        case .normal: String(localized: "Normal")
-        case .warning: String(localized: "Elevated")
-        case .critical: String(localized: "Critical")
+        case .normal: "Pressure Normal"
+        case .warning: "Pressure Elevated"
+        case .critical: "Pressure Critical"
         }
     }
 }

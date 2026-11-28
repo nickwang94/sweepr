@@ -95,8 +95,8 @@ struct DiskAnalysisView: View {
                 Spacer()
                 if analyzer.isScanning {
                     ProgressView(value: Double(analyzer.scannedCount), total: Double(max(analyzer.totalCount, 1)))
-                        .frame(width: 120)
-                    Text("\(analyzer.scannedCount) of \(analyzer.totalCount)")
+                        .frame(width: 140)
+                    Text("Scanning \(analyzer.scannedCount) of \(analyzer.totalCount)…")
                         .font(Theme.Typography.caption)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
@@ -127,12 +127,12 @@ struct DiskAnalysisView: View {
                         }
                         .padding(.vertical, 3)
                         .contentShape(Rectangle())
-                        .onTapGesture(count: 2) {
+                        .onTapGesture {
                             if entry.isDirectory, !isPackage(entry.url) { analyzer.scan(entry.url) }
                         }
                         .contextMenu {
                             if entry.isDirectory, !isPackage(entry.url) {
-                                Button("Open") { analyzer.scan(entry.url) }
+                                Button("Open Folder") { analyzer.scan(entry.url) }
                             }
                             Button("Reveal in Finder") { NSWorkspace.shared.activateFileViewerSelecting([entry.url]) }
                             Divider()

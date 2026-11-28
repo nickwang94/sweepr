@@ -57,6 +57,10 @@ final class DiskAnalyzer {
                         let index = self.entries.firstIndex { $0.size < entry.size } ?? self.entries.endIndex
                         self.entries.insert(entry, at: index)
                     }
+                    // Yield so the progress UI can refresh on large folders.
+                    if self.scannedCount % 4 == 0 {
+                        await Task.yield()
+                    }
                     if nextIndex < children.count {
                         let child = children[nextIndex]
                         group.addTask(priority: .utility) { Self.measure(child) }

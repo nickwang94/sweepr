@@ -164,9 +164,12 @@ struct StartupItemsView: View {
             }
             message = nil
         } catch ShellError.cancelled {
-            return
+            message = (String(localized: "Administrator authorization was cancelled. The startup item was not changed."), .info)
         } catch {
-            message = (error.localizedDescription, .critical)
+            let hint = item.isEditableWithoutAdmin
+                ? String(localized: "Could not change this user agent. Check that the plist is readable.")
+                : String(localized: "System-wide startup items need an administrator password. If the prompt was denied, try again.")
+            message = (hint + "\n" + error.localizedDescription, .critical)
         }
     }
 }

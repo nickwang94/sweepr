@@ -2666,6 +2666,422 @@
           }
         }
       }
+    },
+    "What Free Up Memory does": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What Free Up Memory does"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「释放内存」实际做什么"
+          }
+        }
+      }
+    },
+    "Runs the system `purge` command to flush inactive and purgeable pages. macOS asks for an administrator password. App memory and wired memory stay; cached files are kept to speed apps up and are freed automatically when the system needs RAM. If little inactive memory is available, used memory may barely change — that is expected.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs the system `purge` command to flush inactive and purgeable pages. macOS asks for an administrator password. App memory and wired memory stay; cached files are kept to speed apps up and are freed automatically when the system needs RAM. If little inactive memory is available, used memory may barely change — that is expected."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会运行系统的 purge 命令，冲刷非活跃与可清除内存页。macOS 会要求管理员密码。应用内存与联动内存不会被删；缓存文件仍保留以加速应用，并在系统需要内存时自动释放。若几乎没有非活跃内存，已用内存几乎不变是正常现象。"
+          }
+        }
+      }
+    },
+    "Cached files speed up apps. Free Up Memory does not wipe them; macOS releases cache when RAM is needed.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cached files speed up apps. Free Up Memory does not wipe them; macOS releases cache when RAM is needed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缓存文件用于加速应用。「释放内存」不会清空它们；系统需要内存时会自动释放缓存。"
+          }
+        }
+      }
+    },
+    "Runs /usr/sbin/purge. macOS asks for an administrator password. Cached files are not deleted.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs /usr/sbin/purge. macOS asks for an administrator password. Cached files are not deleted."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行 /usr/sbin/purge。macOS 会要求管理员密码。不会删除缓存文件。"
+          }
+        }
+      }
+    },
+    "Leftover files you can still clean:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leftover files you can still clean:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍可清理的残留文件："
+          }
+        }
+      }
+    },
+    "…and %lld more": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "…and %lld more"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "……还有另外 %lld 项"
+          }
+        }
+      }
+    },
+    "This path is protected by System Integrity Protection and will not be force-deleted: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This path is protected by System Integrity Protection and will not be force-deleted: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该路径受系统完整性保护（SIP），不会被强制删除：%@"
+          }
+        }
+      }
+    },
+    "Could not read some folders (permission denied): %@. Grant Full Disk Access to Sweepr in System Settings if you expect items there.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read some folders (permission denied): %@. Grant Full Disk Access to Sweepr in System Settings if you expect items there."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分文件夹无法读取（权限不足）：%@。若你认为那里应有项目，请在「系统设置」中为 Sweepr 开启完全磁盘访问权限。"
+          }
+        }
+      }
+    },
+    "Sweepr inspected %lld launch agents and daemons. An empty result means nothing matched the heuristic list — not that the Mac is invulnerable.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sweepr inspected %lld launch agents and daemons. An empty result means nothing matched the heuristic list — not that the Mac is invulnerable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sweepr 已检查 %lld 个启动代理与守护进程。空结果表示启发式名单未命中，并不代表这台 Mac 绝对安全。"
+          }
+        }
+      }
+    },
+    "Show Details": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Details"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示详情"
+          }
+        }
+      }
+    },
+    "Hide Details": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Details"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏详情"
+          }
+        }
+      }
+    },
+    "Plist": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "属性列表"
+          }
+        }
+      }
+    },
+    "Program": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Program"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "程序"
+          }
+        }
+      }
+    },
+    "Reason: identifier matched adware family %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reason: identifier matched adware family %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原因：标识符匹配已知广告软件家族 %@。"
+          }
+        }
+      }
+    },
+    "Reason: the program binary is not code-signed.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reason: the program binary is not code-signed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原因：程序二进制文件未代码签名。"
+          }
+        }
+      }
+    },
+    "Reason: the code signature failed validation.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reason: the code signature failed validation."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原因：代码签名校验失败。"
+          }
+        }
+      }
+    },
+    "Reason: the Program path in the plist no longer exists.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reason: the Program path in the plist no longer exists."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原因：plist 中的 Program 路径已不存在。"
+          }
+        }
+      }
+    },
+    "Reason: the program path is under a temporary or hidden folder.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reason: the program path is under a temporary or hidden folder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原因：程序位于临时或隐藏文件夹中。"
+          }
+        }
+      }
+    },
+    "Administrator authorization was cancelled. The startup item was not changed.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator authorization was cancelled. The startup item was not changed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消管理员授权。启动项未更改。"
+          }
+        }
+      }
+    },
+    "Could not change this user agent. Check that the plist is readable.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not change this user agent. Check that the plist is readable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法更改此用户代理。请确认 plist 可读。"
+          }
+        }
+      }
+    },
+    "System-wide startup items need an administrator password. If the prompt was denied, try again.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System-wide startup items need an administrator password. If the prompt was denied, try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统级启动项需要管理员密码。若刚才拒绝了提示，请重试。"
+          }
+        }
+      }
+    },
+    "Changing system-wide startup items needs an administrator password. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changing system-wide startup items needs an administrator password. %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改系统级启动项需要管理员密码。%@"
+          }
+        }
+      }
+    },
+    "launchctl failed. For user agents this usually means the job label is wrong or the plist is unreadable.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "launchctl failed. For user agents this usually means the job label is wrong or the plist is unreadable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "launchctl 失败。对用户代理而言，通常是任务标签错误或 plist 不可读。"
+          }
+        }
+      }
+    },
+    "Scanning %lld of %lld…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanning %lld of %lld…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在扫描 %lld / %lld…"
+          }
+        }
+      }
+    },
+    "Open Folder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开文件夹"
+          }
+        }
+      }
+    },
+    "Cleaner & Monitor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cleaner & Monitor"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理与监控"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

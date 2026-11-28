@@ -5,6 +5,7 @@ struct SecurityView: View {
     @State private var isScanning = false
     @State private var removalMessage: (text: String, severity: Severity)?
     @State private var pendingRemoval: SecurityFinding?
+    @State private var expanded: Set<String> = []
 
     var body: some View {
         PageScaffold {
@@ -69,7 +70,7 @@ struct SecurityView: View {
                             Text(item.title).font(Theme.Typography.metricLabel)
                         }
                         Text(statusText(item.enabled))
-                            .font(.system(size: 17, weight: .medium))
+                            .font(.system(size: 17, weight: .medium).monospacedDigit())
                         Text(item.explanation)
                             .font(Theme.Typography.caption)
                             .foregroundStyle(.secondary)
@@ -92,15 +93,27 @@ struct SecurityView: View {
                 Text("\(report.inspectedCount) inspected · \(report.date.formatted(date: .omitted, time: .shortened))")
                     .font(Theme.Typography.caption)
                     .foregroundStyle(.secondary)
+                    .monospacedDigit()
             }
+
+            if let note = report.accessNote {
+                InlineMessage(text: note, severity: .warning)
+            }
+
             if report.findings.isEmpty {
                 Panel {
-                    Label {
-                        Text("No suspicious background items found")
-                    } icon: {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.Palette.ok)
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                        Label {
+                            Text("No suspicious background items found")
+                        } icon: {
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.Palette.ok)
+                        }
+                        .font(.system(size: 14, weight: .medium))
+                        Text("Sweepr inspected \(report.inspectedCount) launch agents and daemons. An empty result means nothing matched the heuristic list — not that the Mac is invulnerable.")
+                            .font(Theme.Typography.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .font(.system(size: 14, weight: .medium))
                 }
             } else {
                 Panel(padding: 0) {
@@ -119,35 +132,53 @@ struct SecurityView: View {
     }
 
     private func findingRow(_ finding: SecurityFinding) -> some View {
-        HStack(alignment: .top, spacing: Theme.Spacing.s) {
-            Image(systemName: finding.severity >= .warning ? "exclamationmark.triangle.fill" : "info.circle.fill")
-                .foregroundStyle(finding.severity.color)
-                .frame(width: 18)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(verbatim: finding.title).font(.system(size: 13, weight: .semibold))
-                Text(verbatim: finding.item.label)
-                    .font(Theme.Typography.body.monospaced())
-                    .textSelection(.enabled)
-                if let program = finding.item.program {
-                    Text(verbatim: program)
+        let isOpen = expanded.contains(finding.id)
+        return VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+            HStack(alignment: .top, spacing: Theme.Spacing.s) {
+                Image(systemName: finding.severity >= .warning ? "exclamationmark.triangle.fill" : "info.circle.fill")
+                    .foregroundStyle(finding.severity.color)
+                    .frame(width: 18)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: finding.title).font(.system(size: 13, weight: .semibold))
+                    Text(verbatim: finding.item.label)
+                        .font(Theme.Typography.body.monospaced())
+                        .textSelection(.enabled)
+                    Text(verbatim: finding.reason)
                         .font(Theme.Typography.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                        .help(program)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if isOpen {
+                        detailBlock("Plist", Paths.abbreviated(finding.item.plistURL), full: finding.item.plistURL.path)
+                        if let program = finding.item.program {
+                            detailBlock("Program", Paths.abbreviated(URL(fileURLWithPath: program)), full: program)
+                        }
+                        Text(verbatim: finding.advice)
+                            .font(Theme.Typography.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
-                Text(verbatim: finding.advice)
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(.secondary)
+                Spacer(minLength: Theme.Spacing.m)
+                HStack(spacing: Theme.Spacing.xs) {
+                    Button(isOpen ? "Hide Details" : "Show Details") {
+                        if isOpen { expanded.remove(finding.id) } else { expanded.insert(finding.id) }
+                    }
+                    Button("Reveal") { NSWorkspace.shared.activateFileViewerSelecting([finding.item.plistURL]) }
+                    Button("Remove…") { pendingRemoval = finding }
+                }
+                .controlSize(.small)
             }
-            Spacer(minLength: Theme.Spacing.m)
-            HStack(spacing: Theme.Spacing.xs) {
-                Button("Reveal") { NSWorkspace.shared.activateFileViewerSelecting([finding.item.plistURL]) }
-                Button("Remove…") { pendingRemoval = finding }
-            }
-            .controlSize(.small)
         }
         .padding(Theme.Spacing.m)
+    }
+
+    private func detailBlock(_ label: LocalizedStringKey, _ short: String, full: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(Theme.Typography.caption).foregroundStyle(.secondary)
+            Text(verbatim: short)
+                .font(Theme.Typography.caption.monospaced())
+                .textSelection(.enabled)
+                .help(full)
+        }
     }
 
     private func scan() async {

@@ -21,12 +21,22 @@ struct MemoryView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(isPurging)
-                .help(Text("Runs the system purge command. macOS asks for an administrator password."))
+                .help(Text("Runs /usr/sbin/purge. macOS asks for an administrator password. Cached files are not deleted."))
             }
         } content: {
             VStack(alignment: .leading, spacing: Theme.Spacing.l) {
                 if let message {
                     InlineMessage(text: message.text, severity: message.severity) { self.message = nil }
+                }
+                Panel {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                        Text("What Free Up Memory does")
+                            .font(Theme.Typography.sectionTitle)
+                        Text("Runs the system `purge` command to flush inactive and purgeable pages. macOS asks for an administrator password. App memory and wired memory stay; cached files are kept to speed apps up and are freed automatically when the system needs RAM. If little inactive memory is available, used memory may barely change — that is expected.")
+                            .font(Theme.Typography.body)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 composition
                 VStack(alignment: .leading, spacing: Theme.Spacing.s) {
@@ -56,7 +66,7 @@ struct MemoryView: View {
                     MetricReading(label: "Used", value: used.value, unit: used.unit + " " + String(localized: "of \(Format.bytes(total, style: .memory))")) {
                         HStack(spacing: 6) {
                             StatusDot(color: pressureColor)
-                            Text("Pressure \(pressureText)")
+                            Text(pressureLabel)
                         }
                     }
                     Spacer()
@@ -89,7 +99,7 @@ struct MemoryView: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
-                Text("Cached files are kept to speed up apps and are released automatically when memory is needed.")
+                Text("Cached files speed up apps. Free Up Memory does not wipe them; macOS releases cache when RAM is needed.")
                     .font(Theme.Typography.caption)
                     .foregroundStyle(.secondary)
             }
@@ -151,11 +161,11 @@ struct MemoryView: View {
         }
     }
 
-    private var pressureText: String {
+    private var pressureLabel: LocalizedStringKey {
         switch monitor.pressure {
-        case .normal: String(localized: "Normal")
-        case .warning: String(localized: "Elevated")
-        case .critical: String(localized: "Critical")
+        case .normal: "Pressure Normal"
+        case .warning: "Pressure Elevated"
+        case .critical: "Pressure Critical"
         }
     }
 }

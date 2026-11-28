@@ -8,6 +8,33 @@ Sweepr keeps a Mac fast and tidy: free inactive memory, uninstall apps with thei
 **Languages:** English and Simplified Chinese (String Catalog)  
 **License:** MIT
 
+## Install
+
+> **Unsigned build — Gatekeeper will warn on first open.**  
+> Sweepr is not Developer ID signed. After installing:
+>
+> 1. **Control-click** `Sweepr.app` → **Open** → confirm **Open**, or  
+> 2. Run `xattr -cr /Applications/Sweepr.app`, or  
+> 3. Use **System Settings → Privacy & Security → Open Anyway**.
+
+### From a release DMG
+
+1. Download `Sweepr.dmg` from [Releases](https://github.com/nickwang94/sweepr/releases).
+2. Open the DMG and drag **Sweepr** into **Applications**.
+3. Follow the Gatekeeper steps above, then launch `/Applications/Sweepr.app`.
+
+Tagged versions (`v*`) build on GitHub Actions (`macos-14`) and attach a universal `Sweepr.app` plus `Sweepr.dmg`.
+
+### From a local build
+
+```bash
+cp -R build/Release/Sweepr.app /Applications/
+xattr -cr /Applications/Sweepr.app
+open /Applications/Sweepr.app
+```
+
+Administrator password prompts appear for memory purge, some system launch-item changes, and uninstalling root-owned apps under `/Applications`.
+
 ## Features
 
 | Area | What it does |
@@ -17,7 +44,7 @@ Sweepr keeps a Mac fast and tidy: free inactive memory, uninstall apps with thei
 | **Uninstaller** | Third-party apps + Library leftovers by bundle ID; Trash via Finder, with admin escalate when needed |
 | **Security** | Gatekeeper, SIP, FileVault, firewall; heuristic LaunchAgents/Daemons scan (not antivirus) |
 | **Startup items** | Enable/disable `launchctl` jobs; opens Login Items in System Settings |
-| **Disk analysis** | Size-sorted folder scan with drill-down |
+| **Disk analysis** | Size-sorted folder scan with drill-down and live progress |
 | **Monitor** | 1-second CPU / memory / disk / network charts and process table |
 
 ## Screenshots
@@ -38,40 +65,6 @@ Sweepr keeps a Mac fast and tidy: free inactive memory, uninstall apps with thei
 
 ![Uninstaller](docs/screenshots/uninstall.png)
 
-## Install
-
-### From a release DMG
-
-1. Download `Sweepr.dmg` from [Releases](https://github.com/nickwang94/sweepr/releases).
-2. Open the DMG and drag **Sweepr** into **Applications**.
-3. Launch from `/Applications/Sweepr.app` (or Spotlight / Launchpad).
-
-Tagged versions (`v*`) build on GitHub Actions (`macos-14`) and attach a universal `Sweepr.app` plus `Sweepr.dmg`.
-
-### From a local build
-
-```bash
-cp -R build/Release/Sweepr.app /Applications/
-xattr -cr /Applications/Sweepr.app
-open /Applications/Sweepr.app
-```
-
-## Gatekeeper
-
-Release and CI builds are **not Developer ID signed**. The first open may be blocked.
-
-**Recommended:** Control-click `Sweepr.app` → **Open** → confirm **Open**.
-
-Or clear quarantine after moving the app into Applications:
-
-```bash
-xattr -cr /Applications/Sweepr.app
-```
-
-Or use **System Settings → Privacy & Security → Open Anyway** after a blocked launch.
-
-Administrator password prompts appear for memory purge, some system launch-item changes, and uninstalling apps owned by `root` (for example installs under `/Applications` that `trashItem` cannot move).
-
 ## Develop / build
 
 ```bash
@@ -90,7 +83,7 @@ Requires Xcode with command-line tools. `project.yml` is the source of truth; Xc
 
 ## Privacy
 
-Sweepr does not upload telemetry or files. Removals use the Trash (with Finder / administrator fallback when permissions require it). Nothing is force-deleted with `rm`.
+Sweepr does not upload telemetry or files. Removals use the Trash (with Finder / administrator fallback when permissions require it). SIP-protected system paths are never force-deleted.
 
 ## License
 

@@ -44,32 +44,44 @@ enum LaunchItems {
     }
 
     static func all() -> [LaunchItem] {
+        allWithAccess().items
+    }
+
+    /// Lists launch items and any standard folders that could not be read.
+    static func allWithAccess() -> (items: [LaunchItem], unreadable: [URL]) {
         let disabled = disabledLabels()
         var items: [LaunchItem] = []
+        var unreadable: [URL] = []
         for (folder, scope) in folders {
-            guard let entries = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) else { continue }
-            for url in entries where url.pathExtension == "plist" {
-                guard let data = try? Data(contentsOf: url),
-                      let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else { continue }
-                let label = (plist["Label"] as? String) ?? url.deletingPathExtension().lastPathComponent
-                let program = (plist["Program"] as? String) ?? (plist["ProgramArguments"] as? [String])?.first
-                let keepAlive: Bool = {
-                    if let flag = plist["KeepAlive"] as? Bool { return flag }
-                    return plist["KeepAlive"] is [String: Any]
-                }()
-                let isDisabled = disabled[label] ?? (plist["Disabled"] as? Bool ?? false)
-                items.append(LaunchItem(
-                    plistURL: url,
-                    label: label,
-                    program: program,
-                    scope: scope,
-                    runAtLoad: plist["RunAtLoad"] as? Bool ?? false,
-                    keepAlive: keepAlive,
-                    isDisabled: isDisabled
-                ))
+            do {
+                let entries = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+                for url in entries where url.pathExtension == "plist" {
+                    guard let data = try? Data(contentsOf: url),
+                          let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else { continue }
+                    let label = (plist["Label"] as? String) ?? url.deletingPathExtension().lastPathComponent
+                    let program = (plist["Program"] as? String) ?? (plist["ProgramArguments"] as? [String])?.first
+                    let keepAlive: Bool = {
+                        if let flag = plist["KeepAlive"] as? Bool { return flag }
+                        return plist["KeepAlive"] is [String: Any]
+                    }()
+                    let isDisabled = disabled[label] ?? (plist["Disabled"] as? Bool ?? false)
+                    items.append(LaunchItem(
+                        plistURL: url,
+                        label: label,
+                        program: program,
+                        scope: scope,
+                        runAtLoad: plist["RunAtLoad"] as? Bool ?? false,
+                        keepAlive: keepAlive,
+                        isDisabled: isDisabled
+                    ))
+                }
+            } catch {
+                if FileManager.default.fileExists(atPath: folder.path) {
+                    unreadable.append(folder)
+                }
             }
         }
-        return items.sorted { $0.label.localizedStandardCompare($1.label) == .orderedAscending }
+        return (items.sorted { $0.label.localizedStandardCompare($1.label) == .orderedAscending }, unreadable)
     }
 
     /// Parses `launchctl print-disabled` for the current GUI domain and the system domain.
@@ -109,12 +121,30 @@ enum LaunchItems {
             let command = enabled
                 ? "/bin/launchctl enable \(target); /bin/launchctl bootstrap \(domain) \(quotedPath) 2>/dev/null; exit 0"
                 : "/bin/launchctl bootout \(domain) \(quotedPath) 2>/dev/null; /bin/launchctl disable \(target)"
-            _ = try await Shell.runAsAdministrator(command)
+            do {
+                _ = try await Shell.runAsAdministrator(command)
+            } catch ShellError.cancelled {
+                throw ShellError.cancelled
+            } catch {
+                throw ShellError.failed(
+                    command: "launchctl (administrator)",
+                    status: -1,
+                    output: String(localized: "Changing system-wide startup items needs an administrator password. \(error.localizedDescription)")
+                )
+            }
         }
     }
 
     private static func check(_ result: Shell.Result, _ command: String) throws {
-        if result.status != 0 { throw ShellError.failed(command: command, status: result.status, output: result.output) }
+        if result.status != 0 {
+            throw ShellError.failed(
+                command: command,
+                status: result.status,
+                output: result.output.isEmpty
+                    ? String(localized: "launchctl failed. For user agents this usually means the job label is wrong or the plist is unreadable.")
+                    : result.output
+            )
+        }
     }
 
     static func signingInfo(for path: String?) -> SigningInfo {

@@ -65,17 +65,23 @@ struct ContentView: View {
 
 private struct SidebarBrand: View {
     var body: some View {
-        HStack(spacing: Theme.Spacing.xs) {
+        HStack(spacing: Theme.Spacing.s) {
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable()
-                .frame(width: 26, height: 26)
+                .frame(width: 28, height: 28)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .accessibilityHidden(true)
-            Text(verbatim: "Sweepr")
-                .font(.system(size: 17, weight: .semibold))
-            Spacer()
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: "Sweepr")
+                    .font(.system(size: 16, weight: .semibold))
+                Text("Cleaner & Monitor")
+                    .font(Theme.Typography.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
         }
         .padding(.horizontal, Theme.Spacing.m)
-        .padding(.top, Theme.Spacing.xxs)
-        .padding(.bottom, Theme.Spacing.xs)
+        .padding(.top, Theme.Spacing.s)
+        .padding(.bottom, Theme.Spacing.s)
     }
 }

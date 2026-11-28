@@ -2,11 +2,14 @@ import Foundation
 
 enum TrashError: LocalizedError {
     case stillPresent(URL)
+    case sipProtected(URL)
 
     var errorDescription: String? {
         switch self {
         case let .stillPresent(url):
             String(localized: "Could not move to the Trash: \(Paths.abbreviated(url))")
+        case let .sipProtected(url):
+            String(localized: "This path is protected by System Integrity Protection and will not be force-deleted: \(Paths.abbreviated(url))")
         }
     }
 }
@@ -14,12 +17,16 @@ enum TrashError: LocalizedError {
 /// Moves files to the Trash, escalating through Finder and administrator `mv` when `FileManager` refuses.
 enum Trash {
     /// Tries `trashItem`, then Finder (`osascript`), then an administrator move into `~/.Trash`.
+    /// Never force-deletes SIP-protected system paths.
     static func move(_ url: URL) async throws {
+        if isSIPProtected(url) {
+            throw TrashError.sipProtected(url)
+        }
         do {
             try FileManager.default.trashItem(at: url, resultingItemURL: nil)
             return
         } catch {
-            // Fall back when the sandboxed API cannot move protected paths (e.g. /Applications).
+            // Fall back when the API cannot move protected paths (e.g. root-owned /Applications).
         }
         if await moveViaFinder(url) {
             return
@@ -28,6 +35,19 @@ enum Trash {
         guard !FileManager.default.fileExists(atPath: url.path) else {
             throw TrashError.stillPresent(url)
         }
+    }
+
+    /// Paths under SIP that must never be admin-moved or force-deleted.
+    static func isSIPProtected(_ url: URL) -> Bool {
+        let path = url.resolvingSymlinksInPath().path
+        let prefixes = [
+            "/System",
+            "/usr/bin", "/usr/sbin", "/usr/lib", "/usr/libexec", "/usr/standalone",
+            "/bin", "/sbin",
+            "/private/var/db/dyld",
+            "/Library/Apple",
+        ]
+        return prefixes.contains { path == $0 || path.hasPrefix($0 + "/") }
     }
 
     static func move(_ urls: [URL]) async -> [(URL, Error)] {

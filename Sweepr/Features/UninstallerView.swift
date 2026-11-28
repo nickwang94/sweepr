@@ -78,13 +78,25 @@ final class UninstallerModel {
         let failures = await AppInventory.moveToTrash(targets.map(\.url))
         isRemoving = false
 
+        let appRemoved = !FileManager.default.fileExists(atPath: app.url.path)
+        let remaining = await Task.detached(priority: .utility) {
+            AppInventory.leftovers(for: app).filter { FileManager.default.fileExists(atPath: $0.url.path) }
+        }.value
+
         if failures.isEmpty {
-            message = (String(localized: "Moved \(app.name) and \(targets.count - 1) related items to the Trash (\(Format.bytes(bytes)))."), .ok)
+            var text = String(localized: "Moved \(app.name) and \(targets.count - 1) related items to the Trash (\(Format.bytes(bytes))).")
+            if appRemoved, !remaining.isEmpty {
+                let list = remaining.prefix(8).map { Paths.abbreviated($0.url) }.joined(separator: "\n")
+                text += "\n\n" + String(localized: "Leftover files you can still clean:") + "\n" + list
+                if remaining.count > 8 {
+                    text += "\n" + String(localized: "…and \(remaining.count - 8) more")
+                }
+            }
+            message = (text, .ok)
         } else {
             let names = failures.map { Paths.abbreviated($0.0) }.joined(separator: "\n")
             message = (String(localized: "Some items could not be moved to the Trash. They may belong to another user or be protected:") + "\n" + names, .warning)
         }
-        let appRemoved = !FileManager.default.fileExists(atPath: app.url.path)
         if appRemoved {
             apps.removeAll { $0.id == app.id }
             selectedID = apps.first?.id
