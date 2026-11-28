@@ -44,13 +44,16 @@ struct MonitorView: View {
                     quadrant { network }
                 }
             }
+            .clipped()
         }
+        .clipped()
     }
 
     private func quadrant<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         content()
             .padding(Theme.Spacing.m)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .clipped()
     }
 
     private var cpu: some View {

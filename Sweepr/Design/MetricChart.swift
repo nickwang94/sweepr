@@ -97,6 +97,8 @@ struct MetricChart: View {
         }
         .chartLegend(.hidden)
         .animation(nil, value: points.count)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .clipped()
         .accessibilityHidden(true)
     }
 
