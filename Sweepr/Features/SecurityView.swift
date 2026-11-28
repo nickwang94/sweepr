@@ -161,7 +161,7 @@ struct SecurityView: View {
         do {
             if item.scope == .user {
                 _ = try? await Shell.runAsync("/bin/launchctl", ["bootout", "gui/\(getuid())", item.plistURL.path])
-                try FileManager.default.trashItem(at: item.plistURL, resultingItemURL: nil)
+                try await Trash.move(item.plistURL)
             } else {
                 let domain = item.scope == .daemon ? "system" : "gui/\(getuid())"
                 let path = Shell.quote(item.plistURL.path)

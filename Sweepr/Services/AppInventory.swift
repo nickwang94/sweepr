@@ -138,15 +138,7 @@ enum AppInventory {
     }
 
     /// Moves the given items to the Trash and returns the ones that could not be moved.
-    static func moveToTrash(_ urls: [URL]) -> [(URL, Error)] {
-        var failures: [(URL, Error)] = []
-        for url in urls {
-            do {
-                try FileManager.default.trashItem(at: url, resultingItemURL: nil)
-            } catch {
-                failures.append((url, error))
-            }
-        }
-        return failures
+    static func moveToTrash(_ urls: [URL]) async -> [(URL, Error)] {
+        await Trash.move(urls)
     }
 }

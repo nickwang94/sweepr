@@ -161,13 +161,17 @@ struct DiskAnalysisView: View {
     }
 
     private func trash(_ entry: DiskEntry) {
-        do {
-            try FileManager.default.trashItem(at: entry.url, resultingItemURL: nil)
-            analyzer.remove(entry)
-            message = (String(localized: "Moved \(entry.name) to the Trash."), .ok)
-            volume = SystemProbe.volumeCapacity()
-        } catch {
-            message = (error.localizedDescription, .critical)
+        Task {
+            do {
+                try await Trash.move(entry.url)
+                analyzer.remove(entry)
+                message = (String(localized: "Moved \(entry.name) to the Trash."), .ok)
+                volume = SystemProbe.volumeCapacity()
+            } catch ShellError.cancelled {
+                return
+            } catch {
+                message = (error.localizedDescription, .critical)
+            }
         }
     }
 }

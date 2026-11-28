@@ -75,7 +75,7 @@ final class UninstallerModel {
         }
         isRemoving = true
         let bytes = targets.reduce(0) { $0 + $1.size }
-        let failures = await Task.detached { AppInventory.moveToTrash(targets.map(\.url)) }.value
+        let failures = await AppInventory.moveToTrash(targets.map(\.url))
         isRemoving = false
 
         if failures.isEmpty {
