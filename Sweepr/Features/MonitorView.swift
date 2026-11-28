@@ -1,0 +1,183 @@
+import SwiftUI
+
+struct MonitorView: View {
+    @Environment(SystemMonitor.self) private var monitor
+    @AppStorage("monitorWindow") private var window: ChartWindow = .oneMinute
+    @State private var sortOrder = [KeyPathComparator(\ProcessSample.cpu, order: .reverse)]
+
+    var body: some View {
+        PageScaffold {
+            PageHeader("Monitor", subtitle: "Updated every second") {
+                Picker("Time range", selection: $window) {
+                    ForEach(ChartWindow.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(width: 220)
+            }
+        } content: {
+            VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+                metricsPanel
+                    .frame(minHeight: 300, maxHeight: 420)
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                    SectionTitle(title: "Processes")
+                    processTable
+                }
+            }
+        }
+        .onAppear { monitor.start(includeProcesses: true) }
+        .onDisappear { monitor.stop(includeProcesses: true) }
+    }
+
+    private var metricsPanel: some View {
+        Panel(padding: 0) {
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    quadrant { cpu }
+                    Rectangle().fill(Theme.Palette.hairline).frame(width: 1)
+                    quadrant { memory }
+                }
+                Rectangle().fill(Theme.Palette.hairline).frame(height: 1)
+                HStack(spacing: 0) {
+                    quadrant { disk }
+                    Rectangle().fill(Theme.Palette.hairline).frame(width: 1)
+                    quadrant { network }
+                }
+            }
+        }
+    }
+
+    private func quadrant<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .padding(Theme.Spacing.m)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private var cpu: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            MetricReading(label: "CPU", value: percentNumber(monitor.cpuTotal), unit: "%", valueColor: Theme.Palette.accent) {
+                Text("User \(Format.percent(monitor.cpuUser)) · System \(Format.percent(monitor.cpuSystem))")
+            }
+            MetricChart(points: monitor.cpuHistory, window: window, yDomain: 0...100) { "\(Int($0))%" }
+        }
+    }
+
+    private var memory: some View {
+        let used = Format.bytesParts(Double(monitor.memory.used))
+        return VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            MetricReading(label: "Memory", value: used.value, unit: used.unit + " " + String(localized: "of \(Format.bytes(Double(monitor.memory.total), style: .memory))")) {
+                HStack(spacing: 6) {
+                    StatusDot(color: pressureColor)
+                    Text("Pressure \(pressureText)")
+                }
+            }
+            MetricChart(points: monitor.memoryHistory, window: window, yDomain: 0...Double(max(monitor.memory.total, 1))) {
+                Format.bytes($0, style: .memory)
+            }
+        }
+    }
+
+    private var disk: some View {
+        let total = Format.rateParts(monitor.diskRead + monitor.diskWrite)
+        return VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            MetricReading(label: "Disk", value: total.value, unit: total.unit) {
+                Text("Read \(Format.rate(monitor.diskRead)) · Write \(Format.rate(monitor.diskWrite))")
+            }
+            MetricChart(points: monitor.diskHistory, window: window) { Format.rate($0) }
+        }
+    }
+
+    private var network: some View {
+        let down = Format.rateParts(monitor.networkIn)
+        return VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            MetricReading(label: "Network", value: down.value, unit: down.unit) {
+                Text("Down \(Format.rate(monitor.networkIn)) · Up \(Format.rate(monitor.networkOut))")
+            }
+            MetricChart(points: monitor.networkHistory, window: window) { Format.rate($0) }
+        }
+    }
+
+    private var processTable: some View {
+        let rows = monitor.processes.sorted(using: sortOrder)
+        let maxCPU = max(rows.map(\.cpu).max() ?? 0, 0.01)
+        return Table(rows, sortOrder: $sortOrder) {
+            TableColumn("Name", value: \.name) { process in
+                HStack(spacing: Theme.Spacing.xs) {
+                    ProcessIcon(pid: process.pid)
+                    Text(verbatim: process.name).lineLimit(1)
+                }
+            }
+            .width(min: 180, ideal: 260)
+            TableColumn("CPU %", value: \.cpu) { process in
+                HStack(spacing: Theme.Spacing.s) {
+                    Text(verbatim: String(format: "%.1f", process.cpu * 100))
+                        .monospacedDigit()
+                        .frame(width: 44, alignment: .trailing)
+                    InlineBar(fraction: process.cpu / maxCPU)
+                }
+            }
+            .width(min: 140, ideal: 220)
+            TableColumn("Memory", value: \.memory) { process in
+                Text(verbatim: Format.bytes(Double(process.memory), style: .memory))
+                    .monospacedDigit()
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .width(min: 80, ideal: 100)
+            TableColumn("PID", value: \.pid) { process in
+                Text(verbatim: "\(process.pid)")
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .width(min: 50, ideal: 64)
+        }
+        .tableStyle(.inset(alternatesRowBackgrounds: false))
+        .frame(minHeight: 180)
+        .overlay {
+            if monitor.processes.isEmpty {
+                ProgressView().controlSize(.small)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.panel, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: Theme.Radius.panel, style: .continuous)
+                .strokeBorder(Theme.Palette.panelStroke, lineWidth: 1)
+        )
+    }
+
+    private func percentNumber(_ fraction: Double) -> String {
+        String(Int((fraction * 100).rounded()))
+    }
+
+    private var pressureColor: Color {
+        switch monitor.pressure {
+        case .normal: Theme.Palette.ok
+        case .warning: Theme.Palette.warning
+        case .critical: Theme.Palette.critical
+        }
+    }
+
+    private var pressureText: String {
+        switch monitor.pressure {
+        case .normal: String(localized: "Normal")
+        case .warning: String(localized: "Elevated")
+        case .critical: String(localized: "Critical")
+        }
+    }
+}
+
+/// App icon for GUI processes; a neutral terminal glyph for everything else.
+struct ProcessIcon: View {
+    let pid: Int32
+
+    var body: some View {
+        if let icon = NSRunningApplication(processIdentifier: pid)?.icon {
+            Image(nsImage: icon).resizable().frame(width: 16, height: 16)
+        } else {
+            Image(systemName: "gearshape")
+                .font(.system(size: 11))
+                .foregroundStyle(.tertiary)
+                .frame(width: 16, height: 16)
+        }
+    }
+}

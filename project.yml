@@ -1,0 +1,51 @@
+name: Sweepr
+options:
+  bundleIdPrefix: io.github.nickwang94
+  deploymentTarget:
+    macOS: "14.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    ARCHS: "$(ARCHS_STANDARD)"
+    ONLY_ACTIVE_ARCH: "NO"
+    ENABLE_HARDENED_RUNTIME: "NO"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    SWIFT_EMIT_LOC_STRINGS: "YES"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
+targets:
+  Sweepr:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sweepr
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.nickwang94.sweepr
+        PRODUCT_NAME: Sweepr
+        INFOPLIST_FILE: Sweepr/Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_ENTITLEMENTS: Sweepr/Resources/Sweepr.entitlements
+        COMBINE_HIDPI_IMAGES: "YES"
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+    info:
+      path: Sweepr/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Sweepr
+        CFBundleName: Sweepr
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, zh-Hans]
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: "14.0"
+        NSHumanReadableCopyright: "Copyright © 2026 nickwang94. MIT License."
+        NSAppleEventsUsageDescription: "Sweepr asks System Events for administrator authorization to purge inactive memory and to manage system-wide startup items."
+        NSPrincipalClass: NSApplication
