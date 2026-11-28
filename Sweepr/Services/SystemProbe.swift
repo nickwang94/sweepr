@@ -49,11 +49,11 @@ enum SystemProbe {
         }
         guard result == KERN_SUCCESS else { return nil }
         let page = UInt64(vm_kernel_page_size)
-        let internal = UInt64(stats.internal_page_count)
+        let internalPages = UInt64(stats.internal_page_count)
         let purgeable = UInt64(stats.purgeable_count)
         var memory = Memory()
         memory.total = ProcessInfo.processInfo.physicalMemory
-        memory.app = (internal > purgeable ? internal - purgeable : 0) * page
+        memory.app = (internalPages > purgeable ? internalPages - purgeable : 0) * page
         memory.wired = UInt64(stats.wire_count) * page
         memory.compressed = UInt64(stats.compressor_page_count) * page
         memory.cached = (UInt64(stats.external_page_count) + purgeable) * page
