@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum AppSection: String, CaseIterable, Identifiable {
+enum AppSection: String, CaseIterable, Identifiable, Hashable {
     case overview, memory, uninstaller, security, startup, disk, monitor
 
     var id: String { rawValue }
@@ -31,57 +31,67 @@ enum AppSection: String, CaseIterable, Identifiable {
 }
 
 struct ContentView: View {
-    /// Persist by raw string so the List selection type stays non-optional and never clears.
-    @SceneStorage("selectedSection") private var selectionRaw = AppSection.overview.rawValue
+    @SceneStorage("selectedSection") private var persistedSection = AppSection.overview.rawValue
+    @State private var selection: AppSection = .overview
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
-
-    private var selection: AppSection {
-        AppSection(rawValue: selectionRaw) ?? .overview
-    }
+    @State private var didRestoreSelection = false
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
-            List(selection: $selectionRaw) {
+            List(selection: $selection) {
                 ForEach(AppSection.allCases) { section in
                     Label(section.title, systemImage: section.symbol)
-                        .tag(section.rawValue)
+                        .tag(section)
                 }
             }
             .listStyle(.sidebar)
             .safeAreaInset(edge: .top) { SidebarBrand() }
             .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
         } detail: {
-            Group {
-                switch selection {
-                case .overview:
-                    OverviewView(selection: Binding(
-                        get: { selection },
-                        set: { selectionRaw = $0.rawValue }
-                    ))
-                case .memory: MemoryView()
-                case .uninstaller: UninstallerView()
-                case .security: SecurityView()
-                case .startup: StartupItemsView()
-                case .disk: DiskAnalysisView()
-                case .monitor: MonitorView()
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Color(nsColor: .windowBackgroundColor))
-            .id(selectionRaw)
+            detail
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(Color(nsColor: .windowBackgroundColor))
+                .id(selection)
         }
         .navigationSplitViewStyle(.balanced)
         .navigationTitle(Text(selection.title))
+        .onAppear {
+            guard !didRestoreSelection else { return }
+            didRestoreSelection = true
+            if let restored = AppSection(rawValue: persistedSection) {
+                selection = restored
+            }
+        }
+        .onChange(of: selection) { _, newValue in
+            persistedSection = newValue.rawValue
+            if columnVisibility == .detailOnly {
+                columnVisibility = .all
+            }
+        }
         .onChange(of: columnVisibility) { _, newValue in
-            // Memory/Monitor tables can collapse the leading column on some macOS builds.
             if newValue == .detailOnly {
                 columnVisibility = .all
             }
         }
-        .onChange(of: selectionRaw) { _, newValue in
-            if AppSection(rawValue: newValue) == nil {
-                selectionRaw = AppSection.overview.rawValue
-            }
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        switch selection {
+        case .overview:
+            OverviewView(selection: $selection)
+        case .memory:
+            MemoryView()
+        case .uninstaller:
+            UninstallerView()
+        case .security:
+            SecurityView()
+        case .startup:
+            StartupItemsView()
+        case .disk:
+            DiskAnalysisView()
+        case .monitor:
+            MonitorView()
         }
     }
 }
