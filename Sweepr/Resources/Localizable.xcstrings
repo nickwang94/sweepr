@@ -3194,6 +3194,134 @@
           }
         }
       }
+    },
+    "End Process": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End Process"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束进程"
+          }
+        }
+      }
+    },
+    "End process help": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send SIGTERM to the selected process. Critical system processes ask for confirmation first."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向选中进程发送 SIGTERM。关键系统进程会先要求确认。"
+          }
+        }
+      }
+    },
+    "End critical process?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End critical process?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束关键进程？"
+          }
+        }
+      }
+    },
+    "“%@” (PID %lld) looks like a critical system process. Ending it can make the Mac unstable. Send SIGTERM anyway?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” (PID %lld) looks like a critical system process. Ending it can make the Mac unstable. Send SIGTERM anyway?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”（PID %lld）看起来是关键系统进程。结束它可能导致系统不稳定。仍要发送 SIGTERM 吗？"
+          }
+        }
+      }
+    },
+    "No process is selected.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No process is selected."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未选择进程。"
+          }
+        }
+      }
+    },
+    "Sent SIGTERM to %@ (PID %lld).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent SIGTERM to %@ (PID %lld)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已向 %@（PID %lld）发送 SIGTERM。"
+          }
+        }
+      }
+    },
+    "“%@” is a critical system process and was not terminated.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” is a critical system process and was not terminated."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” 是关键系统进程，未结束。"
+          }
+        }
+      }
+    },
+    "Could not send SIGTERM to PID %lld: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not send SIGTERM to PID %lld: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法向 PID %lld 发送 SIGTERM：%@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -24,25 +24,34 @@ struct MemoryView: View {
                 .help(Text("Memory purge help"))
             }
         } content: {
+            // Keep the process table in a bounded lower pane so NavigationSplitView
+            // does not collapse the sidebar when this Table expands.
             VStack(alignment: .leading, spacing: Theme.Spacing.l) {
                 if let message {
                     InlineMessage(text: message.text, severity: message.severity) { self.message = nil }
                 }
-                Panel {
-                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                        Text("What Free Up Memory does")
-                            .font(Theme.Typography.sectionTitle)
-                        Text("Memory purge explanation")
-                            .font(Theme.Typography.body)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+                        Panel {
+                            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                                Text("What Free Up Memory does")
+                                    .font(Theme.Typography.sectionTitle)
+                                Text("Memory purge explanation")
+                                    .font(Theme.Typography.body)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        composition
                     }
                 }
-                composition
+                .frame(maxHeight: 360)
                 VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                     SectionTitle(title: "Top Memory Consumers")
                     consumers
+                        .frame(minHeight: 180, maxHeight: .infinity)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
         .onAppear { monitor.start(includeProcesses: true) }

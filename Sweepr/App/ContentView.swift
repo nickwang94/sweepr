@@ -31,14 +31,33 @@ enum AppSection: String, CaseIterable, Identifiable {
 }
 
 struct ContentView: View {
-    @SceneStorage("selectedSection") private var selection: AppSection = .overview
+    /// Stored as a raw value so SceneStorage never clears the sidebar selection to nil.
+    @SceneStorage("selectedSection") private var selectionRaw = AppSection.overview.rawValue
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
+
+    private var selection: AppSection {
+        get { AppSection(rawValue: selectionRaw) ?? .overview }
+        nonmutating set { selectionRaw = newValue.rawValue }
+    }
+
+    private var selectionBinding: Binding<AppSection?> {
+        Binding(
+            get: { selection },
+            set: { newValue in
+                if let newValue {
+                    selectionRaw = newValue.rawValue
+                }
+                // Ignore nil so the List never deselects every row (empty-looking sidebar).
+            }
+        )
+    }
 
     var body: some View {
-        NavigationSplitView {
-            List(selection: Binding(get: { selection }, set: { if let value = $0 { selection = value } })) {
+        NavigationSplitView(columnVisibility: $columnVisibility) {
+            List(selection: selectionBinding) {
                 ForEach(AppSection.allCases) { section in
                     Label(section.title, systemImage: section.symbol)
-                        .tag(section)
+                        .tag(Optional(section))
                 }
             }
             .listStyle(.sidebar)
@@ -47,7 +66,7 @@ struct ContentView: View {
         } detail: {
             Group {
                 switch selection {
-                case .overview: OverviewView(selection: $selection)
+                case .overview: OverviewView(selection: selectionDetailBinding)
                 case .memory: MemoryView()
                 case .uninstaller: UninstallerView()
                 case .security: SecurityView()
@@ -58,8 +77,20 @@ struct ContentView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(Color(nsColor: .windowBackgroundColor))
+            .id(selection) // keep detail identity stable per section
         }
+        .navigationSplitViewStyle(.balanced)
         .navigationTitle(Text(selection.title))
+        .onChange(of: columnVisibility) { _, newValue in
+            // Detail tables (Memory / Monitor) can collapse the leading column; keep it visible.
+            if newValue == .detailOnly {
+                columnVisibility = .all
+            }
+        }
+    }
+
+    private var selectionDetailBinding: Binding<AppSection> {
+        Binding(get: { selection }, set: { selectionRaw = $0.rawValue })
     }
 }
 

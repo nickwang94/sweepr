@@ -4,6 +4,14 @@ struct MonitorView: View {
     @Environment(SystemMonitor.self) private var monitor
     @AppStorage("monitorWindow") private var window: ChartWindow = .oneMinute
     @State private var sortOrder = [KeyPathComparator(\ProcessSample.cpu, order: .reverse)]
+    @State private var selectedPID: ProcessSample.ID?
+    @State private var message: (text: String, severity: Severity)?
+    @State private var pendingCritical: ProcessSample?
+
+    private var selectedProcess: ProcessSample? {
+        guard let selectedPID else { return nil }
+        return monitor.processes.first { $0.pid == selectedPID }
+    }
 
     var body: some View {
         PageScaffold {
@@ -17,16 +25,42 @@ struct MonitorView: View {
             }
         } content: {
             VStack(alignment: .leading, spacing: Theme.Spacing.l) {
-                metricsPanel
-                    .frame(minHeight: 300, maxHeight: 420)
-                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                    SectionTitle(title: "Processes")
-                    processTable
+                if let message {
+                    InlineMessage(text: message.text, severity: message.severity) { self.message = nil }
                 }
+                metricsPanel
+                    .frame(minHeight: 280, maxHeight: 400)
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                    HStack(alignment: .firstTextBaseline) {
+                        SectionTitle(title: "Processes")
+                        Spacer()
+                        Button("End Process") {
+                            requestTerminate()
+                        }
+                        .disabled(selectedProcess == nil)
+                        .help(Text("End process help"))
+                    }
+                    processTable
+                        .frame(minHeight: 180, maxHeight: .infinity)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
         .onAppear { monitor.start(includeProcesses: true) }
         .onDisappear { monitor.stop(includeProcesses: true) }
+        .confirmationDialog(
+            Text("End critical process?"),
+            isPresented: Binding(get: { pendingCritical != nil }, set: { if !$0 { pendingCritical = nil } }),
+            presenting: pendingCritical
+        ) { process in
+            Button("End Process", role: .destructive) {
+                terminate(process, forceProtected: true)
+                pendingCritical = nil
+            }
+            Button("Cancel", role: .cancel) { pendingCritical = nil }
+        } message: { process in
+            Text("“\(process.name)” (PID \(process.pid)) looks like a critical system process. Ending it can make the Mac unstable. Send SIGTERM anyway?")
+        }
     }
 
     private var metricsPanel: some View {
@@ -103,7 +137,7 @@ struct MonitorView: View {
     private var processTable: some View {
         let rows = monitor.processes.sorted(using: sortOrder)
         let maxCPU = max(rows.map(\.cpu).max() ?? 0, 0.01)
-        return Table(rows, sortOrder: $sortOrder) {
+        return Table(rows, selection: $selectedPID, sortOrder: $sortOrder) {
             TableColumn("Name", value: \.name) { process in
                 HStack(spacing: Theme.Spacing.xs) {
                     ProcessIcon(pid: process.pid)
@@ -135,7 +169,14 @@ struct MonitorView: View {
             .width(min: 50, ideal: 64)
         }
         .tableStyle(.inset(alternatesRowBackgrounds: false))
-        .frame(minHeight: 180)
+        .contextMenu(forSelectionType: ProcessSample.ID.self) { pids in
+            if let pid = pids.first, let process = rows.first(where: { $0.pid == pid }) {
+                Button("End Process") {
+                    selectedPID = pid
+                    requestTerminate(process)
+                }
+            }
+        }
         .overlay {
             if monitor.processes.isEmpty {
                 ProgressView().controlSize(.small)
@@ -146,6 +187,28 @@ struct MonitorView: View {
             RoundedRectangle(cornerRadius: Theme.Radius.panel, style: .continuous)
                 .strokeBorder(Theme.Palette.panelStroke, lineWidth: 1)
         )
+    }
+
+    private func requestTerminate(_ process: ProcessSample? = nil) {
+        guard let process = process ?? selectedProcess else {
+            message = (String(localized: "No process is selected."), .warning)
+            return
+        }
+        if ProcessTerminator.isCritical(process) {
+            pendingCritical = process
+            return
+        }
+        terminate(process, forceProtected: false)
+    }
+
+    private func terminate(_ process: ProcessSample, forceProtected: Bool) {
+        do {
+            try ProcessTerminator.terminate(process, forceProtected: forceProtected)
+            message = (String(localized: "Sent SIGTERM to \(process.name) (PID \(process.pid))."), .ok)
+            selectedPID = nil
+        } catch {
+            message = (error.localizedDescription, .critical)
+        }
     }
 
     private func percentNumber(_ fraction: Double) -> String {
