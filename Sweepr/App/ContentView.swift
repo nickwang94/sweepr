@@ -31,33 +31,20 @@ enum AppSection: String, CaseIterable, Identifiable {
 }
 
 struct ContentView: View {
-    /// Stored as a raw value so SceneStorage never clears the sidebar selection to nil.
+    /// Persist by raw string so the List selection type stays non-optional and never clears.
     @SceneStorage("selectedSection") private var selectionRaw = AppSection.overview.rawValue
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
 
     private var selection: AppSection {
-        get { AppSection(rawValue: selectionRaw) ?? .overview }
-        nonmutating set { selectionRaw = newValue.rawValue }
-    }
-
-    private var selectionBinding: Binding<AppSection?> {
-        Binding(
-            get: { selection },
-            set: { newValue in
-                if let newValue {
-                    selectionRaw = newValue.rawValue
-                }
-                // Ignore nil so the List never deselects every row (empty-looking sidebar).
-            }
-        )
+        AppSection(rawValue: selectionRaw) ?? .overview
     }
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
-            List(selection: selectionBinding) {
+            List(selection: $selectionRaw) {
                 ForEach(AppSection.allCases) { section in
                     Label(section.title, systemImage: section.symbol)
-                        .tag(Optional(section))
+                        .tag(section.rawValue)
                 }
             }
             .listStyle(.sidebar)
@@ -66,7 +53,11 @@ struct ContentView: View {
         } detail: {
             Group {
                 switch selection {
-                case .overview: OverviewView(selection: selectionDetailBinding)
+                case .overview:
+                    OverviewView(selection: Binding(
+                        get: { selection },
+                        set: { selectionRaw = $0.rawValue }
+                    ))
                 case .memory: MemoryView()
                 case .uninstaller: UninstallerView()
                 case .security: SecurityView()
@@ -77,20 +68,21 @@ struct ContentView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(Color(nsColor: .windowBackgroundColor))
-            .id(selection) // keep detail identity stable per section
+            .id(selectionRaw)
         }
         .navigationSplitViewStyle(.balanced)
         .navigationTitle(Text(selection.title))
         .onChange(of: columnVisibility) { _, newValue in
-            // Detail tables (Memory / Monitor) can collapse the leading column; keep it visible.
+            // Memory/Monitor tables can collapse the leading column on some macOS builds.
             if newValue == .detailOnly {
                 columnVisibility = .all
             }
         }
-    }
-
-    private var selectionDetailBinding: Binding<AppSection> {
-        Binding(get: { selection }, set: { selectionRaw = $0.rawValue })
+        .onChange(of: selectionRaw) { _, newValue in
+            if AppSection(rawValue: newValue) == nil {
+                selectionRaw = AppSection.overview.rawValue
+            }
+        }
     }
 }
 
